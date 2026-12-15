@@ -27,9 +27,13 @@ jobs:
       - name: Vérification TypeScript
         run: npx tsc --noEmit -p js/
 
+      - name: Compilation
+        run: npm run build
+
       - name: Tests Cypress
         uses: cypress-io/github-action@v6
         with:
           install: false
-          start: npm start
+          start: npm run serve
           wait-on: http://localhost:8888
+          wait-on-timeout: 120
