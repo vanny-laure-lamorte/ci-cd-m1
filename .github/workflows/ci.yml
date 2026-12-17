@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Récupération du code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Installation de Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
 
@@ -40,28 +40,26 @@ jobs:
 
     steps:
       - name: Récupération du code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Installation de Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
 
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Compilation
+      - name: Compilation du projet
         run: npm run build
 
-      - name: Sauvegarde des fichiers compilés
+      - name: Sauvegarde du bundle compilé
         uses: actions/upload-artifact@v4
         with:
-          name: build-files
-          path: |
-            js/app.js
-            js/bundle.js
-            js/**/*.js
+          name: todomvc-bundle
+          path: js/bundle.js
           if-no-files-found: error
+          retention-days: 30
 
   # Exécution tests Cypress
   test:
@@ -71,21 +69,24 @@ jobs:
 
     steps:
       - name: Récupération du code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Installation de Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
 
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Récupération des fichiers compilés
+      - name: Récupération du bundle compilé
         uses: actions/download-artifact@v4
         with:
-          name: build-files
+          name: todomvc-bundle
           path: js/
+
+      - name: Vérification du bundle
+        run: test -s js/bundle.js
 
       - name: Exécution des tests Cypress
         uses: cypress-io/github-action@v7.4.4
