@@ -95,3 +95,52 @@ jobs:
           start: npm run serve
           wait-on: http://localhost:8888
           wait-on-timeout: 120
+
+
+  # Construction et publication image Docker
+  docker:
+    name: 4 - Image Docker
+    runs-on: ubuntu-latest
+    needs: test
+    # Uniquement sur main ou sur un tag (pas sur develop)
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v6
+
+      - name: Récupération du bundle compilé
+        uses: actions/download-artifact@v4
+        with:
+          name: todomvc-bundle
+          path: js/
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construction et publication de l'image
+        run: |
+          # GHCR exige un nom en minuscules
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            ENVIRONMENT=production
+            TAGS=("$GITHUB_REF_NAME" "latest")
+          else
+            ENVIRONMENT=development
+            TAGS=("dev" "dev-${GITHUB_SHA::7}")
+          fi
+
+          docker build --build-arg ENVIRONMENT="$ENVIRONMENT" -t "$IMAGE:${TAGS[0]}" .
+          docker tag "$IMAGE:${TAGS[0]}" "$IMAGE:${TAGS[1]}"
+
+          for TAG in "${TAGS[@]}"; do
+            docker push "$IMAGE:$TAG"
+          done
