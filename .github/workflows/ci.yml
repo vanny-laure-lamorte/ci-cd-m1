@@ -9,6 +9,7 @@ on:
       - '*'
 
 jobs:
+  # Vérification code
   lint:
     name: 1 - Lint
     runs-on: ubuntu-latest
@@ -31,6 +32,7 @@ jobs:
       - name: Vérification TypeScript
         run: npx tsc --noEmit -p js/
 
+  # Compilation projet
   build:
     name: 2 - Build
     runs-on: ubuntu-latest
@@ -51,6 +53,17 @@ jobs:
       - name: Compilation
         run: npm run build
 
+      - name: Sauvegarde des fichiers compilés
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: |
+            js/app.js
+            js/bundle.js
+            js/**/*.js
+          if-no-files-found: error
+
+  # Exécution tests Cypress
   test:
     name: 3 - Tests Cypress
     runs-on: ubuntu-latest
@@ -68,7 +81,13 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Tests Cypress
+      - name: Récupération des fichiers compilés
+        uses: actions/download-artifact@v4
+        with:
+          name: build-files
+          path: js/
+
+      - name: Exécution des tests Cypress
         uses: cypress-io/github-action@v7.4.4
         with:
           install: false
