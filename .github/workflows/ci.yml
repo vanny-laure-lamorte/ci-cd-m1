@@ -24,6 +24,9 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
+      - name: Linter ESLint
+        run: npm run lint
+
       - name: Vérification TypeScript
         run: npx tsc --noEmit -p js/
 
