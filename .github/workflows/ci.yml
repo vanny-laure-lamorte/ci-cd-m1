@@ -79,14 +79,8 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Récupération du bundle compilé
-        uses: actions/download-artifact@v8
-        with:
-          name: todomvc-bundle
-          path: js/
-
-      - name: Vérification du bundle
-        run: test -s js/bundle.js
+      - name: Compilation instrumentée pour le coverage
+        run: npm run build:coverage
 
       - name: Exécution des tests Cypress
         uses: cypress-io/github-action@v7.4.4
@@ -96,6 +90,13 @@ jobs:
           wait-on: http://localhost:8888
           wait-on-timeout: 120
 
+      - name: Sauvegarde du rapport de coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 30
 
   # Construction et publication image Docker
   docker:
